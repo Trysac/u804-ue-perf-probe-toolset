@@ -32,9 +32,9 @@ check is `tests/ue_smoke.py` (see [docs/TESTING.md](docs/TESTING.md)).
 ## Install as a Python library
 
 ```sh
-pip install trysac-ue-perf-probe-toolset
+pip install "git+https://github.com/Trysac/u804-ue-perf-probe-toolset"
 # or
-uv add trysac-ue-perf-probe-toolset
+uv add "git+https://github.com/Trysac/u804-ue-perf-probe-toolset"
 ```
 
 Import name: `ue_perf_probe_toolset`. Requires Python 3.10 or newer. No runtime dependencies: the runtime uses the standard library only.
