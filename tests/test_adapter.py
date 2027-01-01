@@ -191,11 +191,29 @@ def _write_profile(ue, payload):
     (folder / "active_profile.json").write_bytes(payload)
 
 
+def _full(name):
+    import hashlib
+    import json
+
+    text = json.dumps([], separators=(",", ":"))
+    return json.dumps(
+        {
+            "name": name,
+            "engine": "unreal",
+            "platform": "PC",
+            "values": [],
+            "values_sha256": hashlib.sha256(text.encode()).hexdigest(),
+            "applied_at": "2024-05-01T10:00:00Z",
+            "source": "t",
+        }
+    ).encode()
+
+
 @pytest.mark.parametrize(
     ("payload", "expected"),
     [
-        (b'{"name": "Mobile_Low"}', "Mobile_Low"),
-        ((b'{"name": "' + b"n" * 300 + b'"}'), "n" * 100),
+        (_full("Mobile_Low"), "Mobile_Low"),
+        (_full("n" * 120), "n" * 100),
         (b'{"name": 5}', None),
         (b'{"name": ""}', None),
         (b"[1]", None),
@@ -213,14 +231,14 @@ def test_render_profile_note(fake_ue, write_csv, payload, expected):
 def test_render_profile_absent_and_shown_in_markdown(fake_ue, write_csv):
     write_csv(fake_ue.csv_dir, "a.csv", [10.0])
     assert get_report(fake_ue, csv_path="a.csv").render_profile is None
-    _write_profile(fake_ue, b'{"name": "Epic"}')
+    _write_profile(fake_ue, _full("Epic"))
     assert "- render profile: Epic" in perf_report_md(fake_ue, csv_path="a.csv")
 
 
 def test_compare_reports_is_reproducible(fake_ue, write_csv):
     write_csv(fake_ue.csv_dir, "base.csv", [10.0] * 30)
     write_csv(fake_ue.csv_dir, "cand.csv", [20.0] * 30)
-    _write_profile(fake_ue, b'{"name": "Epic"}')
+    _write_profile(fake_ue, _full("Epic"))
     first = compare_reports(fake_ue, "base.csv", "cand.csv", seed=1234, iterations=50)
     second = compare_reports(fake_ue, "base.csv", "cand.csv", seed=1234, iterations=50)
     assert first == second
@@ -259,7 +277,7 @@ def test_build_size_report_inside_the_project(fake_ue):
     (build / "b.utoc").write_bytes(b"x" * 50)
     log = fake_ue.project_dir / "Saved" / "cook.log"
     log.write_text("Cooked /Game/Maps/Big 70 bytes\n", encoding="utf-8")
-    _write_profile(fake_ue, b'{"name": "Epic"}')
+    _write_profile(fake_ue, _full("Epic"))
     report = build_size_report(
         fake_ue, "Saved/StagedBuilds", limit_bytes=160, cook_log="Saved/cook.log"
     )

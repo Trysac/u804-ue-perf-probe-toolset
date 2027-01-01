@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import contextlib
 import dataclasses
-import json
 import math
 import re
 import threading
@@ -25,13 +24,19 @@ from .core.channels import channel_samples
 from .core.compare import ComparisonResult, compare_profiles
 from .core.csvparse import parse_csv_profile
 from .core.markdown import render_perf_markdown
+from .core.profile import (
+    MAX_PROFILE_BYTES,
+    ProfileFormatError,
+    parse_active_profile,
+    stale_settings,
+)
 from .core.report import PerfReport, build_report
 from .core.stats import DEFAULT_HITCH_THRESHOLD_MS
 from .errors import PerfError
 
 DEFAULT_MAX_JOBS = 64
 MAX_CAPTURE_SECONDS = 3600.0
-MAX_PROFILE_FILE_BYTES = 65536
+MAX_PROFILE_FILE_BYTES = MAX_PROFILE_BYTES
 MAX_PROFILE_NAME = 100
 MAX_LABEL = 64
 _LABEL_UNSAFE = re.compile(r"[^A-Za-z0-9 _.:#()/-]")
@@ -122,6 +127,19 @@ def _exec(ue: Any, command: str) -> None:
     ue.SystemLibrary.execute_console_command(None, command)
 
 
+def _console_value(ue: Any, name: str) -> str | None:
+    """Current engine value of a console variable, or None when it cannot be read.
+
+    The single place that calls ``get_console_variable_string_value`` (not confirmed in an
+    engine yet): an exception or None means the setting is unknown.
+    """
+    try:
+        value = ue.SystemLibrary.get_console_variable_string_value(name)
+    except Exception:
+        return None
+    return None if value is None else str(value)
+
+
 def _csv_files(csv_dir: Path) -> list[tuple[int, str]]:
     found: list[tuple[int, str]] = []
     try:
@@ -156,23 +174,34 @@ def _confine(base: Path, raw: str, suffix: str | None) -> Path:
     return resolved
 
 
-def _render_profile(ue: Any) -> str | None:
-    """Name of the active render profile, read from the u803 snapshot when it exists."""
+def _profile_state(ue: Any, check: bool) -> tuple[str | None, tuple[str, ...]]:
+    """Name of the active render profile and the warnings about it.
+
+    Reads ``RenderProfiles/active_profile.json`` (read-only). No file: no name, no warning.
+    An invalid file: no name and one ``perfil invalido`` warning. With ``check`` every value is
+    compared with the engine (one query each); a stale profile gives no name and one
+    ``perfil desactualizado: <setting>`` warning per differing or unknown setting.
+    """
     path = _saved_dir(ue) / "RenderProfiles" / "active_profile.json"
     try:
         with path.open("rb") as handle:
             data = handle.read(MAX_PROFILE_FILE_BYTES + 1)
-        if len(data) > MAX_PROFILE_FILE_BYTES:
-            return None
-        parsed = json.loads(data)
-    except (OSError, ValueError):
-        return None
-    if not isinstance(parsed, dict):
-        return None
-    name = parsed.get("name")
-    if not isinstance(name, str) or not name:
-        return None
-    return name[:MAX_PROFILE_NAME]
+    except OSError:
+        return None, ()
+    try:
+        profile = parse_active_profile(data)
+    except ProfileFormatError as exc:
+        return None, (f"perfil invalido: {str(exc)[:150]}",)
+    if check:
+        stale = stale_settings(profile, lambda setting: _console_value(ue, setting))
+        if stale:
+            return None, tuple(f"perfil desactualizado: {name}" for name in stale)
+    return profile.name[:MAX_PROFILE_NAME], ()
+
+
+def _render_profile(ue: Any) -> str | None:
+    """Name of the active render profile when its file is valid (no engine check)."""
+    return _profile_state(ue, False)[0]
 
 
 def sanitize_label(label: str) -> str:
@@ -315,7 +344,8 @@ def get_report(
 
     The CSV is chosen by ``csv_path`` (a name or path inside ``Saved/Profiling/CSV``), else by
     ``job_id``, else the newest CSV in that folder. The label of the job that produced the CSV
-    is attached when that job is still known.
+    is attached when that job is still known. The active render profile is compared with the
+    engine; each stale setting adds a ``perfil desactualizado: <setting>`` warning.
 
     Raises:
         PerfError: ``path_not_allowed``, ``csv_not_found``, ``csv_unreadable``,
@@ -327,14 +357,16 @@ def get_report(
         checked = budget
     else:
         checked = PerfBudget.from_mapping(budget)
+    name, profile_warnings = _profile_state(ue, True)
     return build_report(
         path.name,
         parsed,
         warmup_seconds=warmup_seconds,
         hitch_threshold_ms=hitch_threshold_ms,
         budget=checked,
-        render_profile=_render_profile(ue),
+        render_profile=name,
         label=_label_of(path, store),
+        extra_warnings=profile_warnings,
     )
 
 
@@ -355,7 +387,8 @@ def compare_reports(
     """Compare two captures with a seeded bootstrap (same seed, same result).
 
     Frame time and every game/render (draw)/GPU/memory column present in both captures are
-    compared (see ``compare_profiles``); labels of known jobs are added to ``notes``.
+    compared (see ``compare_profiles``); labels of known jobs and the stale render profile
+    warnings are added to ``notes``.
 
     Raises:
         PerfError: ``path_not_allowed``, ``csv_not_found``, ``csv_unreadable``,
@@ -375,7 +408,11 @@ def compare_reports(
         )
         if label
     )
-    return dataclasses.replace(result, notes=(*result.notes, *labels, *_notes(ue)))
+    name, profile_warnings = _profile_state(ue, True)
+    profile_notes = (f"render profile: {name}",) if name else ()
+    return dataclasses.replace(
+        result, notes=(*result.notes, *labels, *profile_notes, *profile_warnings)
+    )
 
 
 def build_size_report(
