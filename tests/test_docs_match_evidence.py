@@ -51,6 +51,7 @@ def check_docs(docs_dir: Path, evidence_dir: Path) -> list[str]:
         isinstance(steps, list)
         and len(steps) > 0
         and all(isinstance(s, dict) and s.get("ok") is True for s in steps)
+        and steps[0].get("step") == "registry"
         and newest.get("passed") == newest.get("total") == len(steps)
     )
     if not green:
@@ -150,3 +151,9 @@ def test_find_claims_mixed_sentences() -> None:
 def test_find_claims_ignores_negations() -> None:
     assert find_claims("Not tested inside Unreal yet") == []
     assert find_claims("it was verified in Unreal") == ["it was verified in Unreal"]
+
+
+def test_registry_must_be_the_first_step(tmp_path: Path) -> None:
+    docs, evidence = make_docs(tmp_path, "The toolset was tested successfully.")
+    write_evidence(evidence, "evidence-x.json", **{**GREEN, "steps": GREEN["steps"][::-1]})
+    assert check_docs(docs, evidence)
