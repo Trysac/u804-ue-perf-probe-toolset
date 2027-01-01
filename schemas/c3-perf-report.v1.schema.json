@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "perf-report.v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["scene", "duration_s", "warmup_s", "engine_version", "commit", "machine", "profile", "frame_ms", "cpu", "gpu", "memory_mb", "budget", "verdict"],
+  "properties": {
+    "scene": {"type": "string", "minLength": 1, "maxLength": 200},
+    "duration_s": {"type": "number", "exclusiveMinimum": 0},
+    "warmup_s": {"type": "number", "minimum": 0},
+    "engine_version": {"type": "string", "minLength": 1, "maxLength": 60},
+    "commit": {"type": "string", "pattern": "^[a-f0-9]{7,40}$"},
+    "machine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gpu_class", "cpu_class", "os_family"],
+      "properties": {
+        "gpu_class": {"type": "string", "maxLength": 80},
+        "cpu_class": {"type": "string", "maxLength": 80},
+        "os_family": {"type": "string", "enum": ["windows", "linux", "macos", "android", "ios", "other"]}
+      }
+    },
+    "profile": {"type": "string", "maxLength": 120},
+    "frame_ms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mean", "p50", "p95", "p99", "hitches"],
+      "properties": {
+        "mean": {"type": ["number", "null"], "minimum": 0},
+        "p50": {"type": ["number", "null"], "minimum": 0},
+        "p95": {"type": ["number", "null"], "minimum": 0},
+        "p99": {"type": ["number", "null"], "minimum": 0},
+        "hitches": {"type": ["integer", "null"]}
+      }
+    },
+    "cpu": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+    "gpu": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+    "memory_mb": {"type": ["number", "null"], "minimum": 0},
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["p95_ms_max"],
+      "properties": {"p95_ms_max": {"type": "number", "exclusiveMinimum": 0}}
+    },
+    "verdict": {"type": "string", "enum": ["pass", "fail", "advisory", "not_measured"]}
+  }
+}
