@@ -10,7 +10,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 - Warn with `perfil desactualizado: <setting>` when the active C2 render profile differs from the engine; validate `active_profile.json` (shape, size, `values_sha256`) and ship `schemas/c2-active-render-profile.v1.schema.json`.
-
+- Smoke test now starts with a Toolset Registry check of the four toolsets and the six PerfProbeToolset functions, writes a path-free `evidence-*.json`, and a test keeps the docs in line with the saved evidence.
 
 ## [0.2.0] - 2026-11-08
 

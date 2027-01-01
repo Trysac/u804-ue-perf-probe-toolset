@@ -118,7 +118,14 @@ def test_none_from_engine_is_unknown(tmp_path: Path, seen: dict[str, Any]) -> No
         ("abc", "abc", True),
         ("abc", "ABC", False),
         ("1", "2", False),
-        ("2.0", "2", False),
+        ("100.0", "100", True),
+        ("0.800000011920929", "0.8", True),
+        ("0.8", "0.81", False),
+        ("100.0", "100.001", False),
+        ("0.0", "0", True),
+        ("0.0", "0.0001", False),
+        ("nan", "nan", True),
+        ("1", "", False),
     ],
 )
 def test_values_match(expected: Any, actual: str, result: bool) -> None:
@@ -188,6 +195,7 @@ def test_parse_ok() -> None:
         {"values": [{"name": "a", "value": None}]},
         {"values": [{"name": "a", "value": 1, "extra": 1}]},
         {"values_sha256": "zz"},
+        {"values_sha256": prof.values_sha256(VALUES).upper()},
         {"values_sha256": 5},
         {"extra": 1},
     ],
