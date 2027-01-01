@@ -273,3 +273,13 @@ def test_many_extra_columns_give_a_single_warning():
     extra = [w for w in profile.warnings if w.code == "extra_column"]
     assert len(extra) == 1
     assert "'Extra0'" in extra[0].message and "and 2 more" in extra[0].message
+
+
+def test_real_ue58_excerpt_keeps_every_frame_when_a_column_appears():
+    lines = (DATA / "real_ue58_excerpt.csv").read_text(encoding="utf-8").splitlines()
+    assert lines[-2].count(",") == lines[0].count(",") + 1
+
+    profile = parse_csv_profile(DATA / "real_ue58_excerpt.csv")
+
+    assert len(profile.frames) == len(lines) - 3 == 71
+    assert set(_codes(profile)) == {"extra_column"}

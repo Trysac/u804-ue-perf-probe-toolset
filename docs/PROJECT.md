@@ -23,7 +23,7 @@ Provide a dependency-free Python library that lets an agent measure an Unreal En
 |---|---|
 | 2026-11-08 | Repository created from the factory utility template; factory run (core + adapter). |
 | 2026-11-08 | Interactive session (Claude Code): plugin shell, `mcp` layer, build tool, smoke test, skill, docs (0.2.0). Not yet verified inside Unreal. |
-| pending | In-editor verification on UE 5.8 (`docs/TESTING.md`): date, engine version, smoke result, `stat unit` comparison. |
+| 2027-01-01 | In-editor smoke run on Unreal Editor `5.8.4-58902052+++UE5+Release-5.8`: 12/12 steps (`evidence/evidence-2027-01-01.json`). Still not done: a comparison with `stat unit`, and captures longer than the smoke run. |
 
 ## Effort metrics
 

@@ -131,8 +131,8 @@ def _exec(ue: Any, command: str) -> None:
 def _console_value(ue: Any, name: str) -> str | None:
     """Current engine value of a console variable, or None when it cannot be read.
 
-    The single place that calls ``get_console_variable_string_value`` (not confirmed in an
-    engine yet): an exception or None means the setting is unknown.
+    The single place that calls ``get_console_variable_string_value`` (confirmed in
+    UE 5.8.4): an exception or None means the setting is unknown.
     """
     try:
         value = ue.SystemLibrary.get_console_variable_string_value(name)

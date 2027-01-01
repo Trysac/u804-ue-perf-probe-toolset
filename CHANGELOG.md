@@ -9,12 +9,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- Added a tick-order probe (`tests/ue_tick_order.py`, `tick_order` module; result still unverified until run in an engine) and `export_perf_report`, which writes reports as C3 `perf-report.v1` with a shipped JSON schema.
+- Added a tick-order probe (`tests/ue_tick_order.py`, `tick_order` module; see `evidence/tick-order/` for the measured result) and `export_perf_report`, which writes reports as C3 `perf-report.v1` with a shipped JSON schema.
 - Warn with `perfil desactualizado: <setting>` when the active C2 render profile differs from the engine; validate `active_profile.json` (shape, size, `values_sha256`) and ship `schemas/c2-active-render-profile.v1.schema.json`.
 - Smoke test now starts with a Toolset Registry check of the four toolsets and the six PerfProbeTools functions, writes a path-free `evidence-*.json`, and a test keeps the docs in line with the saved evidence.
 
 ### Fixed
 
+- The smoke test asserts the names the engine registry reports (class names, not plugin names).
+- Docs state the smoke run of 2027-01-01 in Unreal Editor 5.8.4, with its JSON in `evidence/`.
+- `capture_status` reports `completed` only when the engine has finished writing the CSV.
+- The tick-order probe can report offsets of more than one frame; measured result: two frames.
 - Real UE 5.8 captures add columns while they run and repeat the complete header at the end. Rows longer than the first header were skipped, so statistics covered about 15 % of the frames; the parser now uses the final header when `[HasHeaderRowAtEnd]` is 1 and reads every row.
 
 ## [0.2.0] - 2026-11-08

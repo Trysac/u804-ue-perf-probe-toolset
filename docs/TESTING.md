@@ -43,14 +43,14 @@ Real captures differ from that fixture in one way: the engine adds columns while
 grow and only the header at the end is complete. `tests/test_csvparse.py` covers that shape with
 small inline captures.
 
-**A REAL capture is still missing.** After running the in-editor check (step 8 below), an
-anonymized real UE 5.8 CSV must be added to `tests/data/` with a parsing test; until then no test
-proves that the parser reads a real export.
+`tests/data/real_ue58_excerpt.csv` is an excerpt of a real UE 5.8.4 editor capture: 13 of its 265
+columns and 71 of its 231 frames, with the metadata row (user, machine and paths) removed. It keeps
+the column that the engine adds while the capture runs.
 
-## Assumptions to confirm in Unreal Engine 5.8
+## Assumptions about Unreal Engine 5.8
 
-The adapter was written against the documentation and checked only against the fake module. These
-are the points the in-editor check must confirm:
+The smoke run of 2027-01-01 (`evidence/`) exercised the editor path of these points in UE 5.8.4.
+PIE was not exercised. Check them again on another engine version:
 
 - `unreal.SystemLibrary.execute_console_command(None, "csvprofile start")` and `"csvprofile stop"`
   start and stop the CSV Profiler from editor Python (a `None` world context is accepted), both in
@@ -72,8 +72,8 @@ are the points the in-editor check must confirm:
 
 ## In-editor check (manual, Unreal Engine 5.8)
 
-CI cannot run Unreal, so these steps are the acceptance test for the real engine. Do not claim the
-plugin works until you run them; it is not yet checked inside the editor.
+CI cannot run Unreal, so these steps are the acceptance test for the real engine. They passed
+on UE 5.8.4 on 2027-01-01 (12/12, `evidence/`); repeat them for another version before claiming it.
 
 1. Install the plugin (README, "Install in Unreal Engine") in a blank UE 5.8 project.
 2. Compare the decorator order in `perf_probe_toolset_mcp.py` (`@staticmethod` above

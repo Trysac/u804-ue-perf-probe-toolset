@@ -11,8 +11,8 @@ Every tool returns a JSON string. The first key is always `summary` (one line). 
 `csv_unreadable`, `no_frames`, `path_not_allowed`, `path_not_found`, `limit_exceeded` or
 `unreal_error` (an unexpected engine API failure).
 
-Status: these calls are tested in CI against a fake `unreal` module; they have not yet been verified
-inside Unreal (see [TESTING.md](TESTING.md)).
+Status: these calls are tested in CI against a fake `unreal` module; the smoke run passed inside UE 5.8.4
+(see [TESTING.md](TESTING.md)).
 
 ## Typical perf pass
 

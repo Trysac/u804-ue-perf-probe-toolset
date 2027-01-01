@@ -1,0 +1,508 @@
+{
+  "repo": "u804-ue-perf-probe-toolset",
+  "commit": "d4fe55f45ec0c24a9258f01c1a0ca43c0402e6f9",
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "date": "2027-01-01T07:23:49Z",
+  "passed": 12,
+  "total": 12,
+  "steps": [
+    {
+      "step": "registry",
+      "ok": true,
+      "result": {
+        "summary": "all toolsets and PerfProbeTools functions registered",
+        "toolsets": [
+          "AssetIntakeTools",
+          "CaptureTools",
+          "RenderProfileTools",
+          "PerfProbeTools"
+        ],
+        "functions": [
+          "start_capture",
+          "capture_status",
+          "get_report",
+          "compare_reports",
+          "build_size_report",
+          "perf_report_md"
+        ]
+      },
+      "seconds": 0.003
+    },
+    {
+      "step": "toolset module imports",
+      "ok": true,
+      "result": {
+        "module": "perf_probe_toolset_mcp"
+      },
+      "seconds": 0.0
+    },
+    {
+      "step": "package import",
+      "ok": true,
+      "result": {
+        "module": "ue_perf_probe_toolset.mcp"
+      },
+      "seconds": 0.0
+    },
+    {
+      "step": "api names",
+      "ok": true,
+      "result": {
+        "register_slate_post_tick_callback": true,
+        "unregister_slate_post_tick_callback": true,
+        "SystemLibrary": true,
+        "Paths": true
+      },
+      "seconds": 0.0
+    },
+    {
+      "step": "build_size_report (Config)",
+      "ok": true,
+      "result": {
+        "summary": "2 files, 10135 bytes in 1 extensions",
+        "root": "<path>",
+        "total_bytes": 10135,
+        "file_count": 2,
+        "breakdown": [
+          {
+            "extension": ".ini",
+            "size_bytes": 10135,
+            "file_count": 2
+          }
+        ],
+        "estimated_zip_bytes": 6081,
+        "limit_bytes": 1073741824,
+        "usage_ratio": 9.438954293727875e-06,
+        "warnings": [],
+        "largest_contributors": [],
+        "notes": [
+          "render profile: initial"
+        ]
+      },
+      "seconds": 0.001
+    },
+    {
+      "step": "start_capture",
+      "ok": true,
+      "result": {
+        "summary": "capture capture-0001 (smoke) started",
+        "job_id": "capture-0001",
+        "state": "running",
+        "duration_seconds": 5.0,
+        "csv_name": null,
+        "label": "smoke"
+      },
+      "seconds": 0.001
+    },
+    {
+      "step": "second capture refused",
+      "ok": true,
+      "result": {
+        "summary": "refused as expected"
+      },
+      "seconds": 0.0
+    },
+    {
+      "step": "capture completed",
+      "ok": true,
+      "result": {
+        "summary": "capture capture-0001 (smoke) is completed",
+        "job_id": "capture-0001",
+        "state": "completed",
+        "duration_seconds": 5.0,
+        "csv_name": "Profile(20270101_022344).csv",
+        "label": "smoke"
+      },
+      "seconds": 0.0
+    },
+    {
+      "step": "get_report",
+      "ok": true,
+      "result": {
+        "summary": "Profile(20270101_022344).csv: 276 frames, 55.0 fps mean, p99 28.96 ms, 2 hitches; budget PASS",
+        "source": "Profile(20270101_022344).csv",
+        "stats": {
+          "frame_count": 276,
+          "excluded_frames": 0,
+          "duration_s": 5.0152931,
+          "fps_mean": 55.03167900595879,
+          "fps_min": 13.959208401209985,
+          "fps_p1_low": 34.52955211717949,
+          "fps_p5_low": 42.47529000004248,
+          "frame_ms_mean": 18.171351811594203,
+          "frame_ms_p50": 16.6691,
+          "frame_ms_p95": 23.5431,
+          "frame_ms_p99": 28.9607,
+          "frame_ms_max": 71.6373,
+          "hitch_count": 2,
+          "hitch_threshold_ms": 50.0,
+          "hitches_per_min": 23.92681695911252,
+          "warmup_seconds": 0.0,
+          "summary": "276 frames, 55.0 fps mean, p99 28.96 ms, 2 hitches"
+        },
+        "budget_result": {
+          "verdict": "PASS",
+          "checks": [
+            {
+              "metric": "target_fps",
+              "stat": "fps_mean",
+              "actual": 55.03167900595879,
+              "limit": 30.0,
+              "op": ">=",
+              "passed": true
+            },
+            {
+              "metric": "max_hitches_per_min",
+              "stat": "hitches_per_min",
+              "actual": 23.92681695911252,
+              "limit": 1000.0,
+              "op": "<=",
+              "passed": true
+            }
+          ],
+          "reasons": [],
+          "failed_metrics": [],
+          "summary": "PASS: 2/2 budget checks passed"
+        },
+        "warnings": [
+          "extra_column: unrecognized columns 'EVENTS', 'RHI/DrawCalls', 'RHI/PrimitivesDrawn', 'Exclusive/AllWorkers/RenderPrePass', 'Exclusive/AllWorkers/Material_UpdateDeferredCachedUniformExp', 'Exclusive/AllWorkers/RenderPostProcessing', 'TransientResourceCreateCount', 'TransientMemoryUsedMB', 'TransientMemoryAliasedMB', 'GPUMem/LocalBudgetMB' and 248 more ignored (line 278)"
+        ],
+        "render_profile": "initial",
+        "channels": [
+          {
+            "channel": "game_ms",
+            "unit": "ms",
+            "count": 276,
+            "mean": 6.58049963768116,
+            "p50": 6.2827,
+            "p95": 9.1044,
+            "p99": 10.5785
+          },
+          {
+            "channel": "render_ms",
+            "unit": "ms",
+            "count": 276,
+            "mean": 0.00027644927536231884,
+            "p50": 0.0002,
+            "p95": 0.0004,
+            "p99": 0.0007
+          },
+          {
+            "channel": "gpu_ms",
+            "unit": "ms",
+            "count": 276,
+            "mean": 16.83976920289855,
+            "p50": 16.1182,
+            "p95": 23.0007,
+            "p99": 25.658
+          },
+          {
+            "channel": "physical_mb",
+            "unit": "MB",
+            "count": 276,
+            "mean": 3954.2271347826086,
+            "p50": 3954.4375,
+            "p95": 3954.7266,
+            "p99": 3954.7578
+          },
+          {
+            "channel": "streaming_pool_mb",
+            "unit": "MB",
+            "count": 276,
+            "mean": 13.4531,
+            "p50": 13.4531,
+            "p95": 13.4531,
+            "p99": 13.4531
+          }
+        ],
+        "notes": [],
+        "label": "smoke"
+      },
+      "seconds": 0.011
+    },
+    {
+      "step": "perf_report_md",
+      "ok": true,
+      "result": {
+        "summary": "Profile(20270101_022344).csv: 276 frames, 55.0 fps mean, p99 28.96 ms, 2 hitches",
+        "markdown": "| metric | value | budget | verdict |\n|---|---|---|---|\n| fps_mean | 55.03 | - | - |\n| fps_min | 13.96 | - | - |\n| fps_p1_low | 34.53 | - | - |\n| fps_p5_low | 42.48 | - | - |\n| frame_ms_mean | 18.17 | - | - |\n| frame_ms_p50 | 16.67 | - | - |\n| frame_ms_p95 | 23.54 | - | - |\n| frame_ms_p99 | 28.96 | - | - |\n| hitches_per_min | 23.93 | - | - |\n\n**Verdict: n/a (no budget)**\n\n- source: Profile(20270101_022344).csv\n- label: smoke\n- frames: 276 (0 excluded as warmup)\n- duration_s: 5.02\n- hitches: 2 above 50 ms\n- render profile: initial\n- warning: extra_column: unrecognized columns 'EVENTS', 'RHI/DrawCalls', 'RHI/PrimitivesDrawn', 'Exclusive/AllWorkers/RenderPrePass', 'Exclusive/AllWorkers/Material_UpdateDeferredCachedUniformExp', 'Exclusive/Al\n\n| channel | unit | mean | p50 | p95 | p99 |\n|---|---|---|---|---|---|\n| game_ms | ms | 6.58 | 6.28 | 9.10 | 10.58 |\n| render_ms | ms | 0.00 | 0.00 | 0.00 | 0.00 |\n| gpu_ms | ms | 16.84 | 16.12 | 23.00 | 25.66 |\n| physical_mb | MB | 3954.23 | 3954.44 | 3954.73 | 3954.76 |\n| streaming_pool_mb | MB | 13.45 | 13.45 | 13.45 | 13.45 |\n"
+      },
+      "seconds": 0.01
+    },
+    {
+      "step": "channels found",
+      "ok": true,
+      "result": {
+        "channels": [
+          "game_ms",
+          "render_ms",
+          "gpu_ms",
+          "physical_mb",
+          "streaming_pool_mb"
+        ]
+      },
+      "seconds": 0.009
+    },
+    {
+      "step": "compare_reports (same csv)",
+      "ok": true,
+      "result": {
+        "summary": "unchanged: 0 regressions, 0 improvements (50 bootstrap iterations, seed 1234)",
+        "baseline_count": 276,
+        "candidate_count": 276,
+        "seed": 1234,
+        "iterations": 50,
+        "confidence": 0.95,
+        "metrics": [
+          {
+            "metric": "frame_ms_mean",
+            "baseline": 18.171351811594203,
+            "candidate": 18.171351811594203,
+            "delta": 0.0,
+            "delta_pct": 0.0,
+            "ci_low": -0.8179594202898564,
+            "ci_high": 0.7456735507246393,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "frame_ms_p50",
+            "baseline": 16.6691,
+            "candidate": 16.6691,
+            "delta": 0.0,
+            "delta_pct": 0.0,
+            "ci_low": -0.0015000000000000568,
+            "ci_high": 0.001100000000000989,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "frame_ms_p95",
+            "baseline": 23.5431,
+            "candidate": 23.5431,
+            "delta": 0.0,
+            "delta_pct": 0.0,
+            "ci_low": -2.5478000000000023,
+            "ci_high": 1.930500000000002,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "frame_ms_p99",
+            "baseline": 28.9607,
+            "candidate": 28.9607,
+            "delta": 0.0,
+            "delta_pct": 0.0,
+            "ci_low": -32.6243,
+            "ci_high": 45.440999999999995,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "game_ms_mean",
+            "baseline": 6.58049963768116,
+            "candidate": 6.58049963768116,
+            "delta": 0.0,
+            "delta_pct": 0.0,
+            "ci_low": -0.15290144927536264,
+            "ci_high": 0.21832391304347887,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "game_ms_p50",
+            "baseline": 6.2827,
+            "candidate": 6.2827,
+            "delta": 0.0,
+            "delta_pct": 0.0,
+            "ci_low": -0.1535000000000002,
+            "ci_high": 0.20579999999999998,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "game_ms_p95",
+            "baseline": 9.1044,
+            "candidate": 9.1044,
+            "delta": 0.0,
+            "delta_pct": 0.0,
+            "ci_low": -1.7265000000000006,
+            "ci_high": 1.8325000000000005,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "game_ms_p99",
+            "baseline": 10.5785,
+            "candidate": 10.5785,
+            "delta": 0.0,
+            "delta_pct": 0.0,
+            "ci_low": -6.597400000000002,
+            "ci_high": 6.526100000000001,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "render_ms_mean",
+            "baseline": 0.00027644927536231884,
+            "candidate": 0.00027644927536231884,
+            "delta": 0.0,
+            "delta_pct": 0.0,
+            "ci_low": -7.862318840579709e-05,
+            "ci_high": 0.00010434782608695654,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "render_ms_p50",
+            "baseline": 0.0002,
+            "candidate": 0.0002,
+            "delta": 0.0,
+            "delta_pct": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "render_ms_p95",
+            "baseline": 0.0004,
+            "candidate": 0.0004,
+            "delta": 0.0,
+            "delta_pct": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "render_ms_p99",
+            "baseline": 0.0007,
+            "candidate": 0.0007,
+            "delta": 0.0,
+            "delta_pct": 0.0,
+            "ci_low": -0.0097,
+            "ci_high": 0.0097,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "gpu_ms_mean",
+            "baseline": 16.83976920289855,
+            "candidate": 16.83976920289855,
+            "delta": 0.0,
+            "delta_pct": 0.0,
+            "ci_low": -0.5219760869565206,
+            "ci_high": 0.35922789855072423,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "gpu_ms_p50",
+            "baseline": 16.1182,
+            "candidate": 16.1182,
+            "delta": 0.0,
+            "delta_pct": 0.0,
+            "ci_low": -0.3318999999999992,
+            "ci_high": 0.3263000000000016,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "gpu_ms_p95",
+            "baseline": 23.0007,
+            "candidate": 23.0007,
+            "delta": 0.0,
+            "delta_pct": 0.0,
+            "ci_low": -1.2439,
+            "ci_high": 0.816200000000002,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "gpu_ms_p99",
+            "baseline": 25.658,
+            "candidate": 25.658,
+            "delta": 0.0,
+            "delta_pct": 0.0,
+            "ci_low": -4.991699999999998,
+            "ci_high": 4.5699000000000005,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "physical_mb_mean",
+            "baseline": 3954.2271347826086,
+            "candidate": 3954.2271347826086,
+            "delta": 0.0,
+            "delta_pct": 0.0,
+            "ci_low": -0.1526402173913084,
+            "ci_high": 0.1390833333325645,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "physical_mb_p50",
+            "baseline": 3954.4375,
+            "candidate": 3954.4375,
+            "delta": 0.0,
+            "delta_pct": 0.0,
+            "ci_low": -0.10159999999996217,
+            "ci_high": 0.08590000000003783,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "physical_mb_p95",
+            "baseline": 3954.7266,
+            "candidate": 3954.7266,
+            "delta": 0.0,
+            "delta_pct": 0.0,
+            "ci_low": -0.04300000000012005,
+            "ci_high": 0.04300000000012005,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "physical_mb_p99",
+            "baseline": 3954.7578,
+            "candidate": 3954.7578,
+            "delta": 0.0,
+            "delta_pct": 0.0,
+            "ci_low": -0.0039000000001578883,
+            "ci_high": 0.027299999999740976,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "streaming_pool_mb_mean",
+            "baseline": 13.4531,
+            "candidate": 13.4531,
+            "delta": 0.0,
+            "delta_pct": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "streaming_pool_mb_p50",
+            "baseline": 13.4531,
+            "candidate": 13.4531,
+            "delta": 0.0,
+            "delta_pct": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "streaming_pool_mb_p95",
+            "baseline": 13.4531,
+            "candidate": 13.4531,
+            "delta": 0.0,
+            "delta_pct": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "direction": "unchanged"
+          },
+          {
+            "metric": "streaming_pool_mb_p99",
+            "baseline": 13.4531,
+            "candidate": 13.4531,
+            "delta": 0.0,
+            "delta_pct": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "direction": "unchanged"
+          }
+        ],
+        "verdict": "unchanged",
+        "notes": [
+          "baseline label: smoke",
+          "candidate label: smoke",
+          "render profile: initial"
+        ]
+      },
+      "seconds": 0.037
+    }
+  ]
+}

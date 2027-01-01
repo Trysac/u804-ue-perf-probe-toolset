@@ -37,7 +37,7 @@ uv run python scripts/check.py
 
 ## 6. Known limits
 
-- Not verified inside Unreal Editor: `docs/PROJECT.md` Timeline lists "In-editor verification on UE 5.8" as pending. CI and the tests above run against a fake `unreal` module.
+- Tested inside Unreal Editor `5.8.4-58902052+++UE5+Release-5.8` on Windows on 2027-01-01, with the four toolsets of this family installed together: 12/12 smoke steps passed (`evidence/evidence-2027-01-01.json`). Not tested: other engine versions, packaged builds, other operating systems, and a comparison with `stat unit`, and captures longer than the smoke run. CI itself runs against a fake `unreal` module.
 - Unreal MCP is documented by Epic as experimental; APIs and data formats may change (S1). The toolset targets UE 5.8; the page read on 2026-12-13 is the 5.9 documentation (S1 note).
 - Plugin packaging for distribution needs Miguel (factory STATE B10).
 - No manual-build baseline was measured; there is no claim of being faster than a person.
@@ -46,4 +46,4 @@ uv run python scripts/check.py
 
 ## 7. Short version (CV / LinkedIn)
 
-Built an MCP toolset for Unreal Engine 5.8: performance probe (CSV Profiler capture, frame statistics, PASS/FAIL against a budget, bootstrap comparison, build size). Pure tested core plus a thin adapter over the `unreal` module; 178 tests, USD 0.9709 of factory API spend (provisional figures, no id yet). Not yet verified inside the editor.
+Built an MCP toolset for Unreal Engine 5.8: performance probe (CSV Profiler capture, frame statistics, PASS/FAIL against a budget, bootstrap comparison, build size). Pure tested core plus a thin adapter over the `unreal` module; 178 tests, USD 0.9709 of factory API spend (provisional figures, no id yet). Smoke run in Unreal Editor 5.8.4 on 2027-01-01: 12/12 steps.
