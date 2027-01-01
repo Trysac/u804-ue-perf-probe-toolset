@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://portafolio.local/contratos/juegos/perf-report.v1.schema.json",
+  "title": "perf-report.v1",
+  "description": "Informe de rendimiento. Sin identificadores personales del equipo. Las métricas null significan no medido, nunca 0.",
+  "type": "object",
+  "required": ["scene", "duration_s", "warmup_s", "engine_version", "commit", "machine", "profile", "frame_ms", "cpu", "gpu", "memory_mb", "budget", "verdict"],
+  "additionalProperties": false,
+  "properties": {
+    "scene": {"type": "string", "minLength": 1, "maxLength": 200},
+    "duration_s": {"type": "number", "exclusiveMinimum": 0},
+    "warmup_s": {"type": "number", "minimum": 0},
+    "engine_version": {"type": "string", "minLength": 1, "maxLength": 60},
+    "commit": {"type": "string", "pattern": "^[a-f0-9]{7,40}$"},
+    "machine": {
+      "type": "object",
+      "required": ["gpu_class", "cpu_class", "os_family"],
+      "additionalProperties": false,
+      "properties": {
+        "gpu_class": {"type": "string", "maxLength": 80},
+        "cpu_class": {"type": "string", "maxLength": 80},
+        "os_family": {"enum": ["windows", "linux", "macos", "android", "ios", "other"]}
+      }
+    },
+    "profile": {"type": "string", "maxLength": 120, "description": "Nombre del perfil C2 activo."},
+    "frame_ms": {
+      "type": "object",
+      "required": ["mean", "p50", "p95", "p99", "hitches"],
+      "additionalProperties": false,
+      "properties": {
+        "mean": {"type": ["number", "null"], "minimum": 0},
+        "p50": {"type": ["number", "null"], "minimum": 0},
+        "p95": {"type": ["number", "null"], "minimum": 0},
+        "p99": {"type": ["number", "null"], "minimum": 0},
+        "hitches": {"type": ["integer", "null"], "minimum": 0}
+      }
+    },
+    "cpu": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+    "gpu": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+    "memory_mb": {"type": ["number", "null"], "minimum": 0},
+    "budget": {
+      "type": "object",
+      "required": ["p95_ms_max"],
+      "additionalProperties": false,
+      "properties": {"p95_ms_max": {"type": "number", "exclusiveMinimum": 0}}
+    },
+    "verdict": {"enum": ["pass", "fail", "advisory", "not_measured"]}
+  }
+}
