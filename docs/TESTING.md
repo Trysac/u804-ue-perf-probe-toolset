@@ -39,6 +39,10 @@ column, shader-compile spikes in the first frames, one hitch, the header repeate
 `[HasHeaderRowAtEnd]` metadata trailer with anonymized values. Its column names and layout are
 assumptions from the documentation, not taken from a real file.
 
+Real captures differ from that fixture in one way: the engine adds columns while it captures, so rows
+grow and only the header at the end is complete. `tests/test_csvparse.py` covers that shape with
+small inline captures.
+
 **A REAL capture is still missing.** After running the in-editor check (step 8 below), an
 anonymized real UE 5.8 CSV must be added to `tests/data/` with a parsing test; until then no test
 proves that the parser reads a real export.

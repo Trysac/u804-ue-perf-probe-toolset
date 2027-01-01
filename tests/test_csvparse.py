@@ -164,6 +164,50 @@ def test_size_limits():
         assert info.value.code == "limit_exceeded"
 
 
+GROWING_TAIL = (
+    "FrameTime,GameThreadTime,GPUTime,Late/Stat\n[HasHeaderRowAtEnd],1,[platform],Windows\n"
+)
+
+
+def test_columns_added_during_the_capture_keep_every_frame():
+    # Shape of a real UE 5.8 capture: the header grows and is repeated, complete, at the end.
+    text = "FrameTime,GameThreadTime\n10,1\n11,2\n12,3,4\n13,4,5,9\n14,5,6,9\n" + GROWING_TAIL
+    profile = parse_csv_text(text)
+    assert [frame.frame_ms for frame in profile.frames] == [10, 11, 12, 13, 14]
+    assert [frame.gpu_ms for frame in profile.frames] == [None, None, 4, 5, 6]
+    assert dict(profile.columns)["gpu_ms"] == "GPUTime"
+    assert _codes(profile) == ["extra_column", "missing_column"]
+
+
+def test_growing_rows_outside_both_headers_are_still_reported():
+    text = "FrameTime,GameThreadTime\n10\n10,1,2,3,4\n10,1\n" + GROWING_TAIL
+    profile = parse_csv_text(text)
+    assert len(profile.frames) == 1
+    assert _codes(profile).count("malformed_row") == 2
+
+
+@pytest.mark.parametrize(
+    "tail",
+    [
+        "FrameTime,GameThreadTime,GPUTime\n",
+        "FrameTime,GameThreadTime,GPUTime\n[HasHeaderRowAtEnd],0\n",
+        "Other,GameThreadTime,GPUTime\n[HasHeaderRowAtEnd],1\n",
+    ],
+)
+def test_a_longer_last_row_is_a_header_only_when_declared_and_matching(tail):
+    profile = parse_csv_text("FrameTime,GameThreadTime\n10,1\n10,1,2\n" + tail)
+    assert len(profile.frames) == 1
+    assert _codes(profile).count("malformed_row") == 2
+
+
+def test_final_header_does_not_count_as_a_data_row():
+    text = "FrameTime,GameThreadTime\n10,1\n11,2,3\n" + GROWING_TAIL
+    assert len(parse_csv_text(text, max_rows=2).frames) == 2
+    with pytest.raises(PerfError) as info:
+        parse_csv_text(text, max_rows=1)
+    assert info.value.code == "limit_exceeded"
+
+
 def test_row_limit():
     text = HEADER + "10,1,2,3\n10,1,2,3\n"
     with pytest.raises(PerfError) as info:
