@@ -12,7 +12,10 @@ from fakes.unreal import FakeUnreal
 def _csv_text(frame_ms):
     lines = ["FrameTime,GameThreadTime,RenderThreadTime,GPUTime"]
     lines.extend(f"{ms},{ms / 2},{ms / 3},{ms / 4}" for ms in frame_ms)
-    return "\n".join(lines) + "\n"
+    # A finished capture ends with the header again and the metadata row, without a newline.
+    lines.append(lines[0])
+    lines.append("[HasHeaderRowAtEnd],1,[platform],Windows,[captureduration],1.0")
+    return "\n".join(lines)
 
 
 @pytest.fixture

@@ -53,7 +53,7 @@ Only one capture runs at a time; a second call returns `capture_in_progress`. Th
  "label": "before LOD fix"}
 ```
 
-`finalizing` means the capture was stopped but its CSV is not visible yet. Jobs are kept in memory
+`finalizing` means the capture was stopped but the engine has not finished writing its CSV. Jobs are kept in memory
 (the last 64). If the editor reloads the Python package the job ids are lost (`unknown_job`), but
 the CSV files remain in `Saved/Profiling/CSV/`: pass `csv_path` to the report tools instead.
 
