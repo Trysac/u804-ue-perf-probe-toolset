@@ -35,22 +35,21 @@ def run(
     probe = TickProbe(
         lambda: read_frame_number(ue), time.sleep, stall_ms=stall_ms, threshold_ms=threshold_ms
     )
-    handles: list[Any] = []
 
     def stall_hook(_delta_seconds: float) -> None:
         probe.on_stall_hook()
 
     def on_tick(delta_seconds: float) -> None:
         if probe.on_tick(delta_seconds):
-            for handle in handles:
-                ue.unregister_slate_post_tick_callback(handle)
+            ue.unregister_slate_pre_tick_callback(pre_handle)
+            ue.unregister_slate_post_tick_callback(post_handle)
             version = str(ue.SystemLibrary.get_engine_version())
             data = build_probe_result(probe, version, datetime.date.today().isoformat())
-            with open(output, "w", encoding="utf-8") as handle:
-                json.dump(data, handle, indent=2)
+            with open(output, "w", encoding="utf-8") as stream:
+                json.dump(data, stream, indent=2)
 
-    handles.append(ue.register_slate_post_tick_callback(stall_hook))
-    handles.append(ue.register_slate_post_tick_callback(on_tick))
+    pre_handle = ue.register_slate_pre_tick_callback(stall_hook)
+    post_handle = ue.register_slate_post_tick_callback(on_tick)
 
 
 if __name__ == "__main__":

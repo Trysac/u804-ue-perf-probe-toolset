@@ -42,13 +42,13 @@ Nothing sleeps. Time is driven only by the editor tick.
 
 Whether the delta that a Slate post-tick callback receives belongs to its own frame (`same`) or to the previous one, so that a stall shows in the next callback (`next`), is **unverified**. The capture flow above adds the delta to the elapsed time either way, so a capture can end at most one frame early or late; this has not been measured in an engine.
 
-`tests/ue_tick_order.py` is the probe. Run by hand in the editor, it registers a post-tick callback, injects one stall of about 200 ms and records frame numbers and deltas around it. The result is `same` or `next` according to which delta shows the stall, and `unknown` when none or several do. `stall_ms` and `threshold_ms` are parameters and are not validated. The JSON it writes holds `engine_version` and `date` and no local path. The frame counter (`SystemLibrary.get_frame_count`) is not confirmed either and is read in one function, `tick_order.read_frame_number`; when it is unavailable the tick index is used.
+`tests/ue_tick_order.py` is the probe. Run by hand in the editor, it injects one stall of about 200 ms from a pre-tick callback, registers a post-tick callback and records frame numbers and deltas around it. The result is `same` or `next` according to which delta shows the stall, and `unknown` when none or several do. `stall_ms` and `threshold_ms` are parameters and are not validated. The JSON it writes holds `engine_version` and `date` and no local path. The frame counter (`SystemLibrary.get_frame_count`) is not confirmed either and is read in one function, `tick_order.read_frame_number`; when it is unavailable the tick index is used.
 
 Until the probe JSON is stored under `evidence/`, the tick order stays unverified in this document and in the decision records.
 
 ## perf-report.v1 export
 
-`export_perf_report` emits exactly the keys of C3 `perf-report.v1`; the schema ships as `schemas/c3-perf-report.v1.schema.json` (the maintainer replaces the copy with the original and records its SHA-256). Unmeasured `cpu`, `gpu`, `memory_mb` and frame values are `null`, never 0. `commit`, `scene` and `p95_ms_max` are required and a missing one is an error naming the field. `verdict` is `pass` or `fail` from `p95` against `p95_ms_max`, and `not_measured` when `p95` is null. `profile` is the active render profile name or an empty string. `gpu_class` and `cpu_class` are classes given by the caller; no user, host name or local path is read or written.
+`export_perf_report` emits exactly the keys of C3 `perf-report.v1`; the schema ships as `schemas/c3-perf-report.v1.schema.json` (an exact copy of the shared contract; its SHA-256 is in decision 0006). Unmeasured `cpu`, `gpu`, `memory_mb` and frame values are `null`, never 0. `commit`, `scene` and `p95_ms_max` are required and a missing one is an error naming the field. `verdict` is `pass` or `fail` from `p95` against `p95_ms_max`, and `not_measured` when `p95` is null. `profile` is the active render profile name or an empty string. `gpu_class` and `cpu_class` are classes given by the caller; no user, host name or local path is read or written.
 
 ## Side effects
 

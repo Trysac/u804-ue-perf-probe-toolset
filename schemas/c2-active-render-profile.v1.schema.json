@@ -1,9 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://portafolio.local/contratos/juegos/active-render-profile.v1.schema.json",
   "title": "active-render-profile.v1",
+  "description": "Perfil de render activo. Unreal: Saved/RenderProfiles/active_profile.json. Unity: RenderProfiles/active_profile.json dentro de persistentDataPath. values_sha256 es el SHA-256 de la lista values ordenada por nombre.",
   "type": "object",
-  "additionalProperties": false,
   "required": ["name", "engine", "platform", "values", "values_sha256", "applied_at", "source"],
+  "additionalProperties": false,
   "properties": {
     "name": {"type": "string", "minLength": 1, "maxLength": 120},
     "engine": {"enum": ["unreal", "unity"]},
@@ -12,15 +14,15 @@
       "type": "array",
       "items": {
         "type": "object",
-        "additionalProperties": false,
         "required": ["name", "value"],
+        "additionalProperties": false,
         "properties": {
           "name": {"type": "string", "minLength": 1},
           "value": {"type": ["string", "number", "boolean"]}
         }
       }
     },
-    "values_sha256": {"type": "string", "pattern": "^[0-9a-fA-F]{64}$"},
+    "values_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
     "applied_at": {"type": "string", "format": "date-time"},
     "source": {"type": "string", "minLength": 1, "maxLength": 200}
   }

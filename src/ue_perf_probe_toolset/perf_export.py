@@ -12,7 +12,7 @@ from .adapter import JobStore, _confine, _project_dir, get_report
 from .errors import PerfError
 
 OS_FAMILIES = ("windows", "linux", "macos", "android", "ios", "other")
-_COMMIT = re.compile(r"^[a-f0-9]{7,40}$")
+_COMMIT = re.compile(r"[a-f0-9]{7,40}")
 
 
 def _missing(name: str) -> PerfError:
@@ -82,7 +82,7 @@ def build_perf_report(
     """
     scene_v = _text("scene", scene, 200)
     commit_v = _text("commit", commit, 40)
-    if not _COMMIT.match(commit_v):
+    if not _COMMIT.fullmatch(commit_v):
         raise PerfError("invalid_argument", "commit must be 7-40 lowercase hex characters")
     limit = _positive("p95_ms_max", p95_ms_max)
     duration = _positive("duration_s", duration_s)

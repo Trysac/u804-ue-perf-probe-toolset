@@ -16,9 +16,10 @@ MAX_SETTING_NAME = 200
 _REQUIRED = frozenset(
     {"name", "engine", "platform", "values", "values_sha256", "applied_at", "source"}
 )
-_SHA = re.compile(r"^[0-9a-fA-F]{64}$")
-_TRUE = frozenset({"1", "1.0", "true"})
-_FALSE = frozenset({"0", "0.0", "false"})
+_SHA = re.compile(r"^[0-9a-f]{64}$")
+_BOOLEANS = {"true": 1.0, "false": 0.0}
+# Two decimal spellings of one 32-bit float differ by less than this, relative to the value.
+FLOAT32_TOLERANCE = 1e-6
 
 
 class ProfileFormatError(ValueError):
@@ -97,34 +98,36 @@ def parse_active_profile(data: bytes) -> ActiveProfile:
     digest = parsed["values_sha256"]
     if not isinstance(digest, str) or not _SHA.match(digest):
         raise ProfileFormatError("values_sha256 must be 64 hex characters")
-    if digest.lower() != values_sha256(raw):
+    if digest != values_sha256(raw):
         raise ProfileFormatError("values_sha256 does not match the values")
     return ActiveProfile(name, entries)
 
 
-def _canon(text: str) -> str:
-    lowered = text.strip().lower()
-    if lowered in _TRUE:
-        return "1"
-    if lowered in _FALSE:
-        return "0"
-    return text
+def _number(value: str | int | float | bool) -> float | None:
+    """The value as a finite number (``true``/``false`` are 1 and 0), or None for plain text."""
+    text = str(value).strip().lower()
+    if text in _BOOLEANS:
+        return _BOOLEANS[text]
+    try:
+        number = float(text)
+    except ValueError:
+        return None
+    return number if math.isfinite(number) else None
 
 
 def values_match(expected: str | int | float | bool, actual: str) -> bool:
     """Whether the profile value equals the engine string.
 
-    ``1``, ``1.0`` and ``true`` are equal to each other (and ``0``, ``0.0``, ``false``);
-    numbers compare numerically; other strings compare exactly.
+    Values that are numbers on both sides compare numerically, also when the profile stores them as
+    text: the writer saves what the engine returns as a 32-bit float (``"100.0"``,
+    ``"0.800000011920929"``) while the console variable string is ``"100"`` or ``"0.8"``.
+    ``true`` and ``false`` count as 1 and 0. Any other text compares exactly.
     """
-    if isinstance(expected, bool):
-        return _canon(actual) == ("1" if expected else "0")
-    if isinstance(expected, int | float):
-        try:
-            return float(actual) == float(expected)
-        except (ValueError, OverflowError):
-            return False
-    return _canon(expected) == _canon(actual)
+    wanted = _number(expected)
+    found = _number(actual)
+    if wanted is not None and found is not None:
+        return math.isclose(wanted, found, rel_tol=FLOAT32_TOLERANCE)
+    return str(expected) == actual
 
 
 def stale_settings(profile: ActiveProfile, getter: Callable[[str], str | None]) -> tuple[str, ...]:

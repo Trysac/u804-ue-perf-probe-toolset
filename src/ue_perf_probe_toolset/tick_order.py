@@ -121,7 +121,7 @@ class TickProbe:
         return self.done
 
     def on_stall_hook(self) -> None:
-        """Separate hook, run before ``on_tick`` in a frame: stalls once after warmup.
+        """Hook for the pre-tick callback, before ``on_tick`` in a frame: stalls once after warmup.
 
         The delta later given to ``on_tick`` is what the engine measured, so the stall is
         never part of the delta of the callback that triggered it.

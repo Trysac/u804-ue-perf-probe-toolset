@@ -12,4 +12,4 @@ Add an in-editor probe (tests/ue_tick_order.py) on top of pure logic in tick_ord
 
 ## Consequences
 
-The tick order stays unverified until a person runs the probe in an engine and stores the JSON under evidence/. Exports never invent values and hold no user, host or local path. Mean, p50 and hitch counts depend on the attribute names of FrameStats and are null when absent, which the maintainer should check. The schema copy must be replaced by the original and its SHA-256 recorded.
+The tick order stays unverified until a person runs the probe in an engine and stores the JSON under evidence/. Exports never invent values and hold no user, host or local path. The stall is injected from a Slate pre-tick callback, so it always falls before the post-tick callback of the same frame and does not depend on the order in which post-tick callbacks run. `schemas/c3-perf-report.v1.schema.json` is an exact copy of the shared C3 contract (SHA-256 `4290d05fb085ced605114c830c09b837768dc872966f5c759a9bdb0fdb343c85`).

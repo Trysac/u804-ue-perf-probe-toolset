@@ -112,6 +112,12 @@ def test_pass_validates_schema(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) 
     assert data["frame_ms"]["hitches"] == 2
 
 
+def test_p95_equal_to_the_limit_passes(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    patch_report(monkeypatch, **FULL)
+    args = {**ARGS, "p95_ms_max": 12.0}
+    assert export_perf_report(make_ue(tmp_path), **args)["verdict"] == "pass"
+
+
 def test_fail(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     patch_report(monkeypatch, **FULL)
     args = {**ARGS, "p95_ms_max": 10}
@@ -137,6 +143,7 @@ def test_measured_zero_is_kept(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) 
     patch_report(monkeypatch, **FULL)
     data = export_perf_report(make_ue(tmp_path), **ARGS, cpu=0, gpu=50, memory_mb=0)
     assert data["cpu"] == 0 and data["gpu"] == 50 and data["memory_mb"] == 0
+    check(SCHEMA, data)
 
 
 @pytest.mark.parametrize("field", ["scene", "commit", "p95_ms_max"])
@@ -163,6 +170,7 @@ def test_missing_engine_and_duration(monkeypatch: pytest.MonkeyPatch, tmp_path: 
     [
         {"commit": "XYZ"},
         {"commit": "abc12"},
+        {"commit": "abc1234\n"},
         {"os_family": "beos"},
         {"p95_ms_max": 0},
         {"p95_ms_max": True},
@@ -238,3 +246,12 @@ def test_build_truncation_and_profile_default() -> None:
                 profile="",
                 frame_ms=bad,
             )
+
+
+def test_export_of_a_real_capture_measures_every_frame_value(fake_ue: Any, write_csv: Any) -> None:
+    write_csv(fake_ue.csv_dir, "a.csv", [10.0] * 99 + [500.0])
+    data = export_perf_report(fake_ue, csv_path="a.csv", engine_version="5.8.4", **ARGS)
+    check(SCHEMA, data)
+    assert data["frame_ms"]["p50"] == 10.0
+    assert data["frame_ms"]["hitches"] == 1
+    assert all(value is not None for value in data["frame_ms"].values())
