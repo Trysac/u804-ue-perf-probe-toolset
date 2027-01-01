@@ -35,6 +35,7 @@ from .core.stats import DEFAULT_HITCH_THRESHOLD_MS
 from .errors import PerfError
 
 DEFAULT_MAX_JOBS = 64
+_CSV_TAIL_BYTES = 65536
 MAX_CAPTURE_SECONDS = 3600.0
 MAX_PROFILE_FILE_BYTES = MAX_PROFILE_BYTES
 MAX_PROFILE_NAME = 100
@@ -44,7 +45,7 @@ _LABEL_UNSAFE = re.compile(r"[^A-Za-z0-9 _.:#()/-]")
 
 @dataclass(frozen=True)
 class CaptureJob:
-    """State of a capture job: ``running``, ``finalizing`` (CSV not seen) or ``completed``."""
+    """State of a capture job: ``running``, ``finalizing`` (CSV not finished) or ``completed``."""
 
     job_id: str
     state: str
@@ -130,8 +131,8 @@ def _exec(ue: Any, command: str) -> None:
 def _console_value(ue: Any, name: str) -> str | None:
     """Current engine value of a console variable, or None when it cannot be read.
 
-    The single place that calls ``get_console_variable_string_value`` (not confirmed in an
-    engine yet): an exception or None means the setting is unknown.
+    The single place that calls ``get_console_variable_string_value`` (confirmed in
+    UE 5.8.4): an exception or None means the setting is unknown.
     """
     try:
         value = ue.SystemLibrary.get_console_variable_string_value(name)
@@ -156,6 +157,24 @@ def _newest_csv(csv_dir: Path, exclude: frozenset[str] = frozenset()) -> str | N
     if not files:
         return None
     return max(files)[1]
+
+
+def _csv_finished(path: Path) -> bool:
+    """Tell whether the engine has finished writing a capture.
+
+    The profiler creates the CSV when the capture starts and streams into it, so the file
+    existing proves nothing. Its last row is always the metadata row, which starts with ``[``.
+    While the engine still holds the file it may not even open.
+    """
+    try:
+        with path.open("rb") as handle:
+            size = handle.seek(0, 2)
+            handle.seek(max(0, size - _CSV_TAIL_BYTES))
+            tail = handle.read()
+    except OSError:
+        return False
+    lines = tail.rstrip().splitlines()
+    return bool(lines) and lines[-1].startswith(b"[")
 
 
 def _confine(base: Path, raw: str, suffix: str | None) -> Path:
@@ -302,7 +321,7 @@ def capture_status(ue: Any, job_id: str, *, store: JobStore | None = None) -> Ca
     job = active.get(job_id)
     if job.state == "stopped":
         found = _newest_csv(_csv_dir(ue), job.csv_before)
-        if found is not None:
+        if found is not None and _csv_finished(_csv_dir(ue) / found):
             job.state = "completed"
             job.csv_name = found
     state = "finalizing" if job.state == "stopped" else job.state

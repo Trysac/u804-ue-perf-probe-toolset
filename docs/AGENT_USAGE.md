@@ -11,8 +11,8 @@ Every tool returns a JSON string. The first key is always `summary` (one line). 
 `csv_unreadable`, `no_frames`, `path_not_allowed`, `path_not_found`, `limit_exceeded` or
 `unreal_error` (an unexpected engine API failure).
 
-Status: these calls are tested in CI against a fake `unreal` module; they have not yet been verified
-inside Unreal (see [TESTING.md](TESTING.md)).
+Status: these calls are tested in CI against a fake `unreal` module; the smoke run passed inside UE 5.8.4
+(see [TESTING.md](TESTING.md)).
 
 ## Typical perf pass
 
@@ -53,7 +53,7 @@ Only one capture runs at a time; a second call returns `capture_in_progress`. Th
  "label": "before LOD fix"}
 ```
 
-`finalizing` means the capture was stopped but its CSV is not visible yet. Jobs are kept in memory
+`finalizing` means the capture was stopped but the engine has not finished writing its CSV. Jobs are kept in memory
 (the last 64). If the editor reloads the Python package the job ids are lost (`unknown_job`), but
 the CSV files remain in `Saved/Profiling/CSV/`: pass `csv_path` to the report tools instead.
 

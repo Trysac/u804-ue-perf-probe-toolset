@@ -26,6 +26,7 @@ documentation manifest (`docs-manifest.json`), gitleaks. It stops at the first f
 | `tools/build_plugin.py` | Builds `dist/PerfProbeToolset-<version>.zip` with the vendored package. |
 | `skill/SKILL.md` | Optional Claude Code skill for agents that use the toolset. |
 | `tests/ue_smoke.py` | In-editor smoke test; run by hand inside Unreal, never by pytest. |
+| `evidence/` | JSON written by `tests/ue_smoke.py` inside the editor and copied here by a person. Never create or edit these files by hand. |
 | `tests/` | pytest tests, one file per public module, exercising the public API. |
 | `scripts/check.py` | The single definition of the quality gates. |
 | `docs/` | Architecture, decisions (ADRs), testing, security, project record, stack. |
@@ -49,3 +50,4 @@ documentation manifest (`docs-manifest.json`), gitleaks. It stops at the first f
   contract; changes to them are made by a human.
 - Never lower the coverage threshold, disable a lint rule or add `# type: ignore` to make a gate pass.
 - Never commit secrets, tokens or `.env` files; gitleaks blocks them.
+- Docs may only claim an engine result that a file in `evidence/` proves; `tests/test_docs_match_evidence.py` enforces it.

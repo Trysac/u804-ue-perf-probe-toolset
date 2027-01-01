@@ -66,6 +66,27 @@ def test_capture_lifecycle(fake_ue, store, write_csv):
     assert get_report(fake_ue, job_id=job.job_id, store=store).source == "new.csv"
 
 
+def test_capture_is_finalizing_until_the_engine_finishes_the_csv(fake_ue, store, monkeypatch):
+    job = start_capture(fake_ue, 5, store=store)
+    path = fake_ue.csv_dir / "new.csv"
+    path.write_text("FrameTime\n10\n", encoding="utf-8")
+    fake_ue.tick(5.0)
+    assert capture_status(fake_ue, job.job_id, store=store).state == "finalizing"
+    path.write_text("", encoding="utf-8")
+    assert capture_status(fake_ue, job.job_id, store=store).state == "finalizing"
+    path.write_text("FrameTime\n10\nFrameTime\n[platform],Windows", encoding="utf-8")
+
+    def refuse(*_args, **_kwargs):
+        raise PermissionError("held by the engine")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(type(path), "open", refuse)
+        status = capture_status(fake_ue, job.job_id, store=store)
+    assert (status.state, status.csv_name) == ("finalizing", None)
+    status = capture_status(fake_ue, job.job_id, store=store)
+    assert (status.state, status.csv_name) == ("completed", "new.csv")
+
+
 def test_report_for_a_job_without_csv(fake_ue, store):
     job = start_capture(fake_ue, 5, store=store)
     with pytest.raises(PerfError) as info:

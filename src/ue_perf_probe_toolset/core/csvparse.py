@@ -7,6 +7,7 @@ import io
 import math
 import re
 from dataclasses import dataclass
+from itertools import pairwise
 from pathlib import Path
 
 from ..errors import PerfError
@@ -31,6 +32,7 @@ _OPTIONAL_FIELDS = ("game_ms", "render_ms", "gpu_ms")
 _MEMORY_FIELDS = ("physical_mb", "streaming_pool_mb")
 _MAX_LISTED_EXTRA = 10
 _NON_ALNUM = re.compile(r"[^a-z0-9]")
+_FINAL_HEADER_KEY = "[hasheaderrowatend]"
 
 
 @dataclass(frozen=True)
@@ -114,21 +116,32 @@ def _to_float(cell: str) -> float | None:
     return value
 
 
-def _read_rows(text: str, max_rows: int) -> list[tuple[int, list[str]]]:
+def _declares_final_header(row: list[str]) -> bool:
+    cells = [cell.strip().lower() for cell in row]
+    return any(key == _FINAL_HEADER_KEY and value == "1" for key, value in pairwise(cells))
+
+
+def _read_rows(text: str, max_rows: int) -> tuple[list[tuple[int, list[str]]], bool]:
+    """Return the non-metadata rows and whether the metadata declares a final header row."""
     rows: list[tuple[int, list[str]]] = []
+    final_header = False
     reader = csv.reader(io.StringIO(text))
     try:
         for row in reader:
             if all(not cell.strip() for cell in row):
                 continue
             if row[0].lstrip().startswith("["):
+                final_header = final_header or _declares_final_header(row)
                 continue
             rows.append((reader.line_num, row))
-            if len(rows) > max_rows + 1:
+            if len(rows) > max_rows + 2:
                 raise PerfError("limit_exceeded", f"CSV has more than {max_rows} data rows")
     except csv.Error:
         raise PerfError("csv_unreadable", "CSV structure is malformed") from None
-    return rows
+    # The header rows are not data: one always, two when the capture repeats it at the end.
+    if len(rows) - (2 if final_header else 1) > max_rows:
+        raise PerfError("limit_exceeded", f"CSV has more than {max_rows} data rows")
+    return rows, final_header
 
 
 def parse_csv_text(
@@ -145,6 +158,11 @@ def parse_csv_text(
     unrecognized columns together produce a single ``extra_column`` warning. A row identical to
     the header (the profiler can repeat it at the end of the file) is skipped silently.
 
+    The engine adds columns while it captures, so later rows can be longer than the first header.
+    When the metadata declares ``[HasHeaderRowAtEnd],1``, the last row is the complete header: it
+    replaces the first one if it starts with the same columns, and a row that ends before a
+    column was added has ``None`` for that column, without a warning.
+
     Raises:
         PerfError: ``limit_exceeded`` above the size or row limits, ``csv_unreadable`` when
             there is no header, no frame time column, invalid UTF-8 or broken CSV structure.
@@ -160,12 +178,19 @@ def parse_csv_text(
         raise PerfError("limit_exceeded", f"CSV is larger than {max_bytes} bytes")
     text = text.removeprefix("\ufeff")
 
-    rows = _read_rows(text, max_rows)
+    rows, final_header = _read_rows(text, max_rows)
     if not rows:
         raise PerfError("csv_unreadable", "CSV has no header row")
     sink = _WarningSink()
     header_line, raw_header = rows[0]
     header = [cell.strip() for cell in raw_header]
+    shortest = len(header)
+    data = rows[1:]
+    if final_header and data:
+        complete = [cell.strip() for cell in data[-1][1]]
+        if complete[:shortest] == header:
+            header_line, header = data[-1][0], complete
+            data = data[:-1]
     mapping: dict[str, int] = {}
     extra: list[str] = []
     for position, name in enumerate(header):
@@ -190,24 +215,27 @@ def parse_csv_text(
         if field not in mapping:
             sink.add("missing_column", f"no column found for {field}; values unavailable")
 
-    data = rows[1:]
     frames: list[Frame] = []
     clock = 0.0
     for position, (line, row) in enumerate(data):
         if [cell.strip() for cell in row] == header:
             continue
-        if len(row) != len(header):
-            truncated = len(row) < len(header) and position == len(data) - 1
+        if not shortest <= len(row) <= len(header):
+            truncated = len(row) < shortest and position == len(data) - 1
             code = "truncated_row" if truncated else "malformed_row"
-            sink.add(code, f"row has {len(row)} cells, expected {len(header)}; row skipped", line)
+            expected = str(shortest) if shortest == len(header) else f"{shortest} to {len(header)}"
+            sink.add(code, f"row has {len(row)} cells, expected {expected}; row skipped", line)
             continue
-        raw_frame = row[mapping["frame_ms"]]
+        raw_frame = row[mapping["frame_ms"]] if mapping["frame_ms"] < len(row) else ""
         frame_ms = _to_float(raw_frame)
         if frame_ms is None or frame_ms <= 0:
             sink.add("bad_value", f"invalid frame time {_clip(raw_frame)!r}; row skipped", line)
             continue
         optional: dict[str, float | None] = {}
         for field in present:
+            if mapping[field] >= len(row):
+                optional[field] = None
+                continue
             raw = row[mapping[field]]
             value = _to_float(raw)
             if value is None or value < 0:

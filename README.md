@@ -11,8 +11,11 @@ Agents optimizing an Unreal Engine 5.8 game need repeatable performance measurem
 
 ## Install in Unreal Engine (the MCP toolset)
 
-> **Not tested inside Unreal yet.** Every test runs against a fake `unreal` module, and there is no published
-> release. Run `tests/ue_smoke.py` in the editor first, on a copy of your project.
+> Tested inside Unreal Editor `5.8.4-58902052+++UE5+Release-5.8` on Windows on 2027-01-01, with the
+> four toolsets of this family installed together: 12/12 smoke steps passed
+> (`evidence/evidence-2027-01-01.json`). Not tested: other engine versions, packaged builds, other
+> operating systems, and a comparison with `stat unit`, and captures longer than the smoke run.
+> There is no published release. Run `tests/ue_smoke.py` on a copy of your project first.
 
 1. Build the plugin: `uv run python tools/build_plugin.py`. It
    creates `dist/PerfProbeToolset-<version>.zip`.
@@ -29,8 +32,8 @@ Agents optimizing an Unreal Engine 5.8 game need repeatable performance measurem
 
 Requirements: Unreal Engine 5.8 with the experimental Unreal MCP and Toolset Registry plugins.
 Python only, nothing to compile. Status: the logic, the MCP layer and the plugin shell are tested in
-CI against a fake `unreal` module; they have not yet been verified inside Unreal. The in-editor
-check is `tests/ue_smoke.py` (see [docs/TESTING.md](docs/TESTING.md)).
+CI against a fake `unreal` module; the in-editor check, passed on UE 5.8.4, is
+`tests/ue_smoke.py` (see [docs/TESTING.md](docs/TESTING.md)).
 
 ## Install as a Python library
 

@@ -2,6 +2,8 @@
 
 > Pure core and Unreal adapter of an Unreal MCP toolset that records CSV Profiler captures, computes frame statistics against budgets and reports build size. Python package trysac-ue-perf-probe-toolset, import name ue_perf_probe_toolset, MIT licensed, Python >= 3.10, no runtime dependencies.
 
+Tested inside Unreal Editor `5.8.4-58902052+++UE5+Release-5.8` on Windows on 2027-01-01, with the four toolsets of this family installed together: 12/12 smoke steps passed (`evidence/evidence-2027-01-01.json`). Not tested: other engine versions, packaged builds, other operating systems, and a comparison with `stat unit`, and captures longer than the smoke run.
+
 ## Docs
 
 - [README](README.md): problem, install, usage example, public API, errors and limits

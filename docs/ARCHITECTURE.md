@@ -38,13 +38,16 @@ All expected failures raise `PerfError`, which carries a `code` string from `ERR
 
 Nothing sleeps. Time is driven only by the editor tick.
 
-## Tick order (unverified)
+## Tick order
 
-Whether the delta that a Slate post-tick callback receives belongs to its own frame (`same`) or to the previous one, so that a stall shows in the next callback (`next`), is **unverified**. The capture flow above adds the delta to the elapsed time either way, so a capture can end at most one frame early or late; this has not been measured in an engine.
+`core/tick_order.py` compares the frame in which a stall is made with the frame whose
+`delta_seconds` shows it. The answer is `same`, `next`, `later` or `unknown`.
 
-`tests/ue_tick_order.py` is the probe. Run by hand in the editor, it injects one stall of about 200 ms from a pre-tick callback, registers a post-tick callback and records frame numbers and deltas around it. The result is `same` or `next` according to which delta shows the stall, and `unknown` when none or several do. `stall_ms` and `threshold_ms` are parameters and are not validated. The JSON it writes holds `engine_version` and `date` and no local path. The frame counter (`SystemLibrary.get_frame_count`) is not confirmed either and is read in one function, `tick_order.read_frame_number`; when it is unavailable the tick index is used.
-
-Until the probe JSON is stored under `evidence/`, the tick order stays unverified in this document and in the decision records.
+Measured in Unreal Editor 5.8.4 on 2027-01-01, three runs with a 200 ms stall
+(`evidence/tick-order/`): the result is `later`, the stall shows up two callbacks after it was made,
+and the reported delta is 125 ms. A stall longer than 125 ms is therefore under-counted by the
+callback clock, and a capture that contains one can last longer than requested. Frame times in the
+report come from the engine's CSV, not from this clock. Packaged builds were not measured.
 
 ## perf-report.v1 export
 
@@ -72,9 +75,9 @@ The core has no I/O. The adapter reads CSV files, reads one optional render prof
 - `tools/build_plugin.py` copies the plugin and vendors the package into `Content/Python/` so the
   editor's Python can import it without pip.
 - The real-engine check is `tests/ue_smoke.py` plus the manual steps in `docs/TESTING.md`. The
-  plugin is tested in CI against fakes only and has not yet been verified inside Unreal.
+  plugin is tested in CI against fakes; the smoke run passed inside UE 5.8.4 (`evidence/`).
 
 ## Decisions
 
 See `docs/decisions/` (0002: pure core with a thin duck-typed adapter; 0003: Python plugin shell
-with flat parameters and JSON string results; the tick-order probe and perf-report export decision, with the tick order still unverified).
+with flat parameters and JSON string results; the tick-order probe and perf-report export decision, with the tick order measured only in the editor).

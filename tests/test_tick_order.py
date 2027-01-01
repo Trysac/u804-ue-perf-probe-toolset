@@ -7,6 +7,7 @@ import pytest
 
 from ue_perf_probe_toolset.errors import PerfError
 from ue_perf_probe_toolset.tick_order import (
+    LATER,
     NEXT,
     SAME,
     UNKNOWN,
@@ -48,10 +49,22 @@ def test_next() -> None:
     assert probe.stall_frame == 102
 
 
-def test_unknown_none_several_or_far() -> None:
+def test_later_keeps_the_offset_and_the_clamped_delta() -> None:
+    probe = drive([16, 16, 16, 16, 125, 16])
+    assert probe.result() == LATER
+    assert probe.offset_frames() == 2
+    data = build_probe_result(probe, "5.8.4", "2027-01-01")
+    assert (data["result"], data["offset_frames"]) == (LATER, 2)
+    assert data["max_delta_ms"] == pytest.approx(125.0)
+
+
+def test_slow_frame_before_the_stall_is_unknown() -> None:
+    assert drive([200, 16, 16, 16, 16]).result() == UNKNOWN
+
+
+def test_unknown_none_or_several() -> None:
     assert drive([16, 16, 16, 16, 16]).result() == UNKNOWN
     assert drive([16, 16, 200, 200, 16]).result() == UNKNOWN
-    assert drive([16, 16, 16, 16, 16, 200], warmup=2).result() == UNKNOWN
 
 
 def test_frame_counter_unavailable_uses_index() -> None:
@@ -64,6 +77,7 @@ def test_frame_counter_unavailable_uses_index() -> None:
 def test_result_before_stall_is_unknown() -> None:
     probe = TickProbe(lambda: 1, lambda s: None, warmup_ticks=3, total_ticks=10)
     assert probe.result() == UNKNOWN
+    assert probe.offset_frames() is None
 
 
 def test_probe_bad_counts() -> None:

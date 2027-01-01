@@ -1,8 +1,8 @@
-"""Probe logic: does the Slate post-tick callback see a stall in its own frame or the next?
+"""Probe logic: how many frames after a stall does the Slate post-tick callback see it?
 
 Pure logic plus one frame-counter reader. The in-editor script is ``tests/ue_tick_order.py``.
-Until a person runs it in an engine and the JSON is stored under ``evidence/``, the tick
-order is unverified.
+Engine runs are stored under ``evidence/``; a statement about the tick order holds only for
+the engine version and settings of those files.
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ from .errors import PerfError
 
 SAME = "same"
 NEXT = "next"
+LATER = "later"
 UNKNOWN = "unknown"
 DEFAULT_STALL_MS = 200.0
 DEFAULT_THRESHOLD_MS = 100.0
@@ -33,7 +34,7 @@ class TickSample:
 def read_frame_number(ue: Any) -> int | None:
     """The single place that reads the engine frame counter.
 
-    ``SystemLibrary.get_frame_count`` is not confirmed in an engine; None means unavailable.
+    None means ``SystemLibrary.get_frame_count`` is unavailable or returned something else.
     """
     try:
         value = ue.SystemLibrary.get_frame_count()
@@ -44,13 +45,13 @@ def read_frame_number(ue: Any) -> int | None:
     return value
 
 
-def classify_tick_order(
+def stall_offset(
     samples: Sequence[TickSample], stall_frame: int, threshold_ms: float
-) -> str:
-    """Return ``same``, ``next`` or ``unknown``.
+) -> int | None:
+    """Frames between the stall and the only sample with ``delta_ms >= threshold_ms``.
 
-    Exactly one sample must have ``delta_ms >= threshold_ms``; ``same`` when it is in the
-    frame where the stall was injected, ``next`` when in the following frame.
+    None when no sample or several samples reach the threshold, or when the sample is from a
+    frame before the stall.
 
     Raises:
         PerfError: ``invalid_argument`` for a bad threshold or too many samples.
@@ -65,13 +66,23 @@ def classify_tick_order(
     if len(samples) > MAX_SAMPLES:
         raise PerfError("invalid_argument", f"at most {MAX_SAMPLES} samples are allowed")
     hits = [s for s in samples if s.delta_ms >= threshold_ms]
-    if len(hits) != 1:
+    if len(hits) != 1 or hits[0].frame < stall_frame:
+        return None
+    return hits[0].frame - stall_frame
+
+
+def classify_tick_order(
+    samples: Sequence[TickSample], stall_frame: int, threshold_ms: float
+) -> str:
+    """Name the offset: ``same`` (0), ``next`` (1), ``later`` (2 or more) or ``unknown``.
+
+    Raises:
+        PerfError: ``invalid_argument`` for a bad threshold or too many samples.
+    """
+    offset = stall_offset(samples, stall_frame, threshold_ms)
+    if offset is None:
         return UNKNOWN
-    if hits[0].frame == stall_frame:
-        return SAME
-    if hits[0].frame == stall_frame + 1:
-        return NEXT
-    return UNKNOWN
+    return {0: SAME, 1: NEXT}.get(offset, LATER)
 
 
 class TickProbe:
@@ -136,6 +147,12 @@ class TickProbe:
             return UNKNOWN
         return classify_tick_order(self.samples, self.stall_frame, self.threshold_ms)
 
+    def offset_frames(self) -> int | None:
+        """Frames between the stall and the delta that shows it (None when unknown)."""
+        if self.stall_frame is None:
+            return None
+        return stall_offset(self.samples, self.stall_frame, self.threshold_ms)
+
 
 def build_probe_result(probe: TickProbe, engine_version: str, date: str) -> dict[str, Any]:
     """JSON-ready result of a finished probe. Holds no local path.
@@ -156,6 +173,8 @@ def build_probe_result(probe: TickProbe, engine_version: str, date: str) -> dict
         "engine_version": engine_version[:60],
         "date": date,
         "result": probe.result(),
+        "offset_frames": probe.offset_frames(),
+        "max_delta_ms": max((s.delta_ms for s in probe.samples), default=None),
         "stall_ms": probe.stall_ms,
         "threshold_ms": probe.threshold_ms,
         "stall_frame": probe.stall_frame,

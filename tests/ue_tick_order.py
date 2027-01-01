@@ -1,11 +1,11 @@
-"""In-editor probe: does the Slate post-tick callback see a stall in its frame or the next?
+"""In-editor probe: how many frames after a stall does the post-tick delta show it?
 
 Run by hand inside Unreal (never by pytest):  py tests/ue_tick_order.py
 
 It injects one stall of about ``stall_ms`` milliseconds and writes the result JSON (with
 ``engine_version`` and ``date``, no local path) to ``output``. ``stall_ms`` and ``threshold_ms``
-are not validated. Store the JSON under ``evidence/`` afterwards; until then the tick order
-is unverified.
+are not validated. Store the JSON under ``evidence/`` afterwards; it speaks only for
+that engine version and those settings.
 """
 
 from __future__ import annotations

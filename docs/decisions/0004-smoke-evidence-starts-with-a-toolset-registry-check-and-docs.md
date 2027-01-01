@@ -8,7 +8,7 @@ The in-editor smoke test imported the toolset module directly, so a toolset that
 
 ## Decision
 
-tests/ue_smoke.py runs a 'registry' step first. It reads the registry JSON, matches the last dot-separated segment of toolset and tool names, and requires all four toolsets and the six PerfProbeToolset functions. The script also writes a sanitized evidence-<repo>.json with repo, commit, engine, date, passed, total and steps. A pytest check compares docs/ with the files in evidence/: without evidence, or with failed evidence, docs may not claim a successful engine run; with green evidence the docs must state engine, date and what was not tested. Evidence files are only written by the script in the editor.
+tests/ue_smoke.py runs a 'registry' step first. It reads the registry JSON, matches the last dot-separated segment of toolset and tool names, and requires all four toolsets and the six PerfProbeTools functions. The script also writes a sanitized evidence-<repo>.json with repo, commit, engine, date, passed, total and steps. A pytest check compares docs/ with the files in evidence/: without evidence, or with failed evidence, docs may not claim a successful engine run; with green evidence the docs must state engine, date and what was not tested. Evidence files are only written by the script in the editor.
 
 ## Consequences
 

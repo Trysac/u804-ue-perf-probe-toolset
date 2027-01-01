@@ -13,3 +13,9 @@ Add an in-editor probe (tests/ue_tick_order.py) on top of pure logic in tick_ord
 ## Consequences
 
 The tick order stays unverified until a person runs the probe in an engine and stores the JSON under evidence/. Exports never invent values and hold no user, host or local path. The stall is injected from a Slate pre-tick callback, so it always falls before the post-tick callback of the same frame and does not depend on the order in which post-tick callbacks run. `schemas/c3-perf-report.v1.schema.json` is an exact copy of the shared C3 contract (SHA-256 `4290d05fb085ced605114c830c09b837768dc872966f5c759a9bdb0fdb343c85`).
+
+## Update 2027-01-01
+
+Measured in Unreal Editor 5.8.4, three runs (`evidence/tick-order/`): the result is `later`, two
+callbacks after the stall, with the delta clamped at 125 ms. The probe first could not express an
+offset of two frames; it now reports `offset_frames` and `max_delta_ms`.
