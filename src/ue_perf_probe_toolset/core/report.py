@@ -38,8 +38,11 @@ def build_report(
     budget: PerfBudget | None = None,
     render_profile: str | None = None,
     label: str | None = None,
+    extra_warnings: tuple[str, ...] = (),
 ) -> PerfReport:
     """Compute statistics for ``profile`` and evaluate ``budget`` when given.
+
+    ``extra_warnings`` (for example a stale render profile) are appended after parser warnings.
 
     Raises:
         PerfError: see ``frame_stats``.
@@ -54,7 +57,7 @@ def build_report(
     warnings = tuple(
         f"{item.code}: {item.message}" + (f" (line {item.line})" if item.line else "")
         for item in profile.warnings
-    )
+    ) + tuple(extra_warnings)
     tail = f"; budget {result.verdict}" if result is not None else ""
     summary = f"{source}: {stats.summary}{tail}"
     return PerfReport(

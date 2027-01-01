@@ -7,6 +7,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Warn with `perfil desactualizado: <setting>` when the active C2 render profile differs from the engine; validate `active_profile.json` (shape, size, `values_sha256`) and ship `schemas/c2-active-render-profile.v1.schema.json`.
+
+
 ## [0.2.0] - 2026-11-08
 
 ### Added
