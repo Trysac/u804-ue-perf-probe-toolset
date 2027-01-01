@@ -68,8 +68,8 @@ are the points the in-editor check must confirm:
 
 ## In-editor check (manual, Unreal Engine 5.8)
 
-CI cannot run Unreal, so these steps are the acceptance test for the real engine. Never mark the
-plugin as verified in Unreal without running them.
+CI cannot run Unreal, so these steps are the acceptance test for the real engine. Do not claim the
+plugin works until you run them; it is not yet checked inside the editor.
 
 1. Install the plugin (README, "Install in Unreal Engine") in a blank UE 5.8 project.
 2. Compare the decorator order in `perf_probe_toolset_mcp.py` (`@staticmethod` above
