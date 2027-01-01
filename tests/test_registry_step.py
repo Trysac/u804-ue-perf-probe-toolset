@@ -19,14 +19,14 @@ TOOLS = [
     "build_size_report",
     "perf_report_md",
 ]
-TOOLSETS = ["AssetIntakeToolset", "CaptureToolset", "RenderProfilesToolset", "PerfProbeToolset"]
+TOOLSETS = ["AssetIntakeTools", "CaptureTools", "RenderProfileTools", "PerfProbeTools"]
 SHA = "0123456789abcdef0123456789abcdef01234567"
 
 
 def schemas(tools: list[str] = TOOLS, toolsets: list[str] = TOOLSETS) -> list[dict[str, Any]]:
     out = []
     for ts in toolsets:
-        names = tools if ts == "PerfProbeToolset" else ["other_tool"]
+        names = tools if ts == "PerfProbeTools" else ["other_tool"]
         out.append(
             {
                 "name": f"pkg.toolsets.mod.{ts}",
@@ -83,7 +83,7 @@ def test_unqualified_names_pass(monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.mark.parametrize("removed", TOOLS)
 def test_removed_function_fails_naming_it(monkeypatch: pytest.MonkeyPatch, removed: str) -> None:
     result = run_check(monkeypatch, schemas([t for t in TOOLS if t != removed]))
-    assert result["error"]["missing_functions"] == [f"PerfProbeToolset.{removed}"]
+    assert result["error"]["missing_functions"] == [f"PerfProbeTools.{removed}"]
     assert removed in result["error"]["message"]
 
 
@@ -216,3 +216,34 @@ def test_write_outputs_and_main_keep_running_after_failed_registry(
     decoded = "\n".join(strings(evidence))
     for bad in ("C:", "\\", "/Users/", "/home/"):
         assert bad not in decoded
+
+
+def test_finish_does_not_need_dunder_file_in_a_later_tick(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The editor removes ``__file__`` when the script returns; the capture ends ticks later."""
+    callbacks: list[Callable[[float], None]] = []
+
+    def register(fn: Callable[[float], None]) -> int:
+        callbacks.append(fn)
+        return 1
+
+    fake = fake_unreal(lambda: "[]", tmp_path)
+    fake.register_slate_post_tick_callback = register
+    fake.unregister_slate_post_tick_callback = lambda handle: None
+    smoke = load_smoke(monkeypatch, fake)
+    monkeypatch.setenv("UE_SMOKE_COMMIT", SHA)
+    reply = json.dumps({"channels": [], "job_id": "j", "state": "completed", "csv_name": "a.csv"})
+    mcp = types.SimpleNamespace(
+        **{
+            name: lambda *args, **kwargs: reply
+            for name in [*TOOLS, "start_capture", "capture_status"]
+        }
+    )
+    monkeypatch.setattr(smoke, "_load_mcp", lambda: mcp)
+    smoke.main()
+    evidence_file = tmp_path / "Smoke" / "evidence-u804-ue-perf-probe-toolset.json"
+    assert not evidence_file.exists()
+    monkeypatch.delattr(smoke, "__file__")
+    callbacks[0](0.016)
+    assert json.loads(evidence_file.read_text("utf-8"))["commit"] == SHA

@@ -20,8 +20,8 @@ Status: Not tested inside Unreal yet. Evidence of an engine run will be stored i
 - `evidence/`: JSON files written by `tests/ue_smoke.py` inside the editor and copied here by a
   person. Never create or edit them by hand.
 - `tests/ue_smoke.py` starts with a `registry` step that checks the Toolset Registry for
-  `AssetIntakeToolset`, `CaptureToolset`, `RenderProfilesToolset` and `PerfProbeToolset`, and for the
-  six PerfProbeToolset functions. Docs may only describe an engine run that a file in `evidence/` shows.
+  `AssetIntakeTools`, `CaptureTools`, `RenderProfileTools` and `PerfProbeTools`, and for the
+  six PerfProbeTools functions. Docs may only describe an engine run that a file in `evidence/` shows.
 
 ## How the smoke run works
 

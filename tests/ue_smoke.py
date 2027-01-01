@@ -2,7 +2,7 @@
 
 Output Log > Cmd > Python:  py "<repo>/tests/ue_smoke.py"
 The first step, "registry", confirms in the Toolset Registry that the four toolsets and the six
-PerfProbeToolset functions are registered, before the toolset module is imported. Then it starts a
+PerfProbeTools functions are registered, before the toolset module is imported. Then it starts a
 5 second CSV Profiler capture and returns at once: a Slate post-tick callback polls the job and
 writes two files under ``<Project>/Saved/Smoke/``: ``<repo>.json`` and the path-free copy
 ``evidence-<repo>.json`` (repo, commit, engine, date, passed, total, steps). Nothing sleeps on the
@@ -23,10 +23,10 @@ REPO = "u804-ue-perf-probe-toolset"
 CAPTURE_SECONDS = 5.0
 TIMEOUT_SECONDS = 60.0
 REQUIRED_TOOLSETS = (
-    "AssetIntakeToolset",
-    "CaptureToolset",
-    "RenderProfilesToolset",
-    "PerfProbeToolset",
+    "AssetIntakeTools",
+    "CaptureTools",
+    "RenderProfileTools",
+    "PerfProbeTools",
 )
 REQUIRED_TOOLS = (
     "start_capture",
@@ -92,15 +92,13 @@ def check_registry(api):
                 tools.add(_last_segment(tool_name))
     missing_toolsets = [t for t in REQUIRED_TOOLSETS if t not in registered]
     missing_functions = []
-    if "PerfProbeToolset" in registered:
+    if "PerfProbeTools" in registered:
         missing_functions = [
-            f"PerfProbeToolset.{f}"
-            for f in REQUIRED_TOOLS
-            if f not in registered["PerfProbeToolset"]
+            f"PerfProbeTools.{f}" for f in REQUIRED_TOOLS if f not in registered["PerfProbeTools"]
         ]
     if not missing_toolsets and not missing_functions:
         return {
-            "summary": "all toolsets and PerfProbeToolset functions registered",
+            "summary": "all toolsets and PerfProbeTools functions registered",
             "toolsets": list(REQUIRED_TOOLSETS),
             "functions": list(REQUIRED_TOOLS),
         }
@@ -200,13 +198,14 @@ def main() -> None:
     results = []
     state = {"job_id": None, "elapsed": 0.0, "handle": None, "done": False}
     holder = {}
+    # Read now: the editor removes `__file__` once the script returns, before the tick callbacks.
+    commit = read_commit(Path(__file__).resolve().parents[1])
 
     def finish():
         state["done"] = True
         if state["handle"] is not None:
             unreal.unregister_slate_post_tick_callback(state["handle"])
         date = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        commit = read_commit(Path(__file__).resolve().parents[1])
         engine = unreal.SystemLibrary.get_engine_version()
         target, _ = write_outputs(out_dir, results, engine, commit, date)
         passed = sum(1 for r in results if r["ok"])
