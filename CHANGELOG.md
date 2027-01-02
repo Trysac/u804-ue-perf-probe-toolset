@@ -9,6 +9,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Decision record 0007: function by function comparison with the official toolsets of Unreal Engine 5.8.4. It only proposes; no function changed.
 - Added a tick-order probe (`tests/ue_tick_order.py`, `tick_order` module; see `evidence/tick-order/` for the measured result) and `export_perf_report`, which writes reports as C3 `perf-report.v1` with a shipped JSON schema.
 - Warn with `perfil desactualizado: <setting>` when the active C2 render profile differs from the engine; validate `active_profile.json` (shape, size, `values_sha256`) and ship `schemas/c2-active-render-profile.v1.schema.json`.
 - Smoke test now starts with a Toolset Registry check of the four toolsets and the six PerfProbeTools functions, writes a path-free `evidence-*.json`, and a test keeps the docs in line with the saved evidence.
